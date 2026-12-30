@@ -21,7 +21,8 @@ revision=${version##*-}
 upgrade=${version%-*}-$((revision + 1))
 deb=$work/${name}_${version}_all.deb
 installed=$root$catalog
-export SOURCE_DATE_EPOCH=1797363408 LC_ALL=C
+SOURCE_DATE_EPOCH=$(dpkg-parsechangelog -lchangelog -STimestamp)
+export SOURCE_DATE_EPOCH LC_ALL=C
 
 # Use the exact provider under test, even if another version is already installed.
 test "$(dpkg-deb -f "$provider" Package)" = librptadvmedia1
@@ -39,6 +40,9 @@ validate() {
 bash build-package.sh "$version" "$work"
 bash build-package.sh "$version" "$work/repeat"
 cmp "$deb" "$work/repeat/${deb##*/}"
+if [[ $version == 1.0.0-1 ]]; then
+    echo "e5e4723df5a046a020d774dcbe9b1c9ced025a743f4083c446998d670bb44cb2  $deb" | sha256sum --check --status
+fi
 test "$(dpkg-deb -f "$deb" Package)" = "$name"
 test "$(dpkg-deb -f "$deb" Architecture)" = all
 test "$(dpkg-deb -f "$deb" Multi-Arch)" = foreign
