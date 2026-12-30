@@ -109,7 +109,8 @@ sed "s/$long/${long%?}/" "$work/too-long.ftl" > "$work/limit.ftl"
 validate "$work/limit.ftl" > /dev/null
 
 # Change one form at a time with the same library. The other two must stay identical.
-cp -R messages build-package.sh copyright "$work/"
+cp -R messages copyright catalog-locale control "$work/"
+cp -L build-package.sh "$work/"
 for form in text tts morse; do
     wording="Test $form wording"
     sed "/^no-links =$/,/^$/s/^    \\.$form = .*/    .$form = $wording/" messages/zh-Hans.ftl > "$work/messages/zh-Hans.ftl"

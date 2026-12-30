@@ -1,0 +1,9 @@
+Package: rpt-advanced-lang-pt-br
+Version: @VERSION@
+Architecture: all
+Multi-Arch: foreign
+Maintainer: Chris Peterson <cpeter1207@users.noreply.github.com>
+Section: hamradio
+Priority: optional
+Description: Brazilian Portuguese message catalog for RPT Advanced
+ Fluent text, speech and Morse forms for the v1 message contract.
