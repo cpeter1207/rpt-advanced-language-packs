@@ -1,0 +1,32 @@
+#!/usr/bin/env bash
+# SPDX-License-Identifier: GPL-2.0-or-later
+set -euo pipefail
+version=${1:?Debian version required}
+out=$(realpath -m "${2:?Output directory required}")
+cd "$(dirname "$0")"
+dpkg --validate-version "$version"
+if [[ ! $version =~ ^1\.[0-9]+\.[0-9]+-[1-9][0-9]*$ ]]; then
+    echo 'Expected a v1 Debian version such as 1.0.0-1' >&2
+    exit 1
+fi
+read -r locale < catalog-locale
+[[ $locale =~ ^[a-zA-Z]+(-[a-zA-Z]+)*$ ]]
+catalog="messages/$locale.ftl"
+name="rpt-advanced-lang-${locale,,}"
+shopt -s dotglob nullglob
+files=(messages/*)
+if [[ ${#files[@]} != 1 || ${files[0]} != "$catalog" || ! -f $catalog || -L $catalog || ! -s $catalog ]]; then
+    echo "Expected only $catalog" >&2
+    exit 1
+fi
+test "$(sed -n 's/^Package: //p' control)" = "$name"
+stage=$(mktemp -d)
+trap 'rm -rf -- "$stage"' EXIT
+chmod 0755 "$stage"
+install -d "$stage/DEBIAN" "$out"
+sed "s/^Version: @VERSION@$/Version: $version/" control > "$stage/DEBIAN/control"
+install -D -m 0644 "$catalog" "$stage/usr/share/rpt-advanced/messages/v1/$locale.ftl"
+install -D -m 0644 copyright "$stage/usr/share/doc/$name/copyright"
+export SOURCE_DATE_EPOCH=${SOURCE_DATE_EPOCH:-0}
+find "$stage" -exec touch -d "@$SOURCE_DATE_EPOCH" {} +
+dpkg-deb --root-owner-group -Zxz --build "$stage" "$out/${name}_${version}_all.deb"
