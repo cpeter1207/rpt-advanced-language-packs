@@ -20,5 +20,5 @@ options=(-o "Dir::Etc::sourcelist=$work/sources.list" -o Dir::Etc::sourceparts=-
     -o "Dir::State::lists=$work/lists" -o "Dir::Cache=$work"
     -o Acquire::https::No-Cache=true -o APT::Get::AllowUnauthenticated=false)
 apt-get "${options[@]}" update
-(cd "$work" && apt-get "${options[@]}" download librptadvmedia1 rpt-advanced-lang-en-us=1.0.0-1)
+(cd "$work" && apt-get "${options[@]}" download librptadvmedia1 rpt-advanced-lang-en-us)
 bash "$(dirname "$0")/package-smoke.sh" "$work"/librptadvmedia1_*.deb "$work"/rpt-advanced-lang-en-us_*.deb
