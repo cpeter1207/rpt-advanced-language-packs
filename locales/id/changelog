@@ -1,0 +1,5 @@
+rpt-advanced-lang-id (1.0.0-1) trixie; urgency=medium
+
+  * Import the previously released catalog from rpt-advanced-lang-id.
+
+ -- Chris Peterson <cpeter1207@users.noreply.github.com>  Wed, 16 Dec 2026 20:23:47 -0600
