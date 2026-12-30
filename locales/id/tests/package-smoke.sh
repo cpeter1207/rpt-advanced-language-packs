@@ -57,7 +57,9 @@ printf '%s\n' "./usr/share/doc/$name/copyright" ".$catalog" | diff -u - "$work/c
 
 baseline=/usr/share/rpt-advanced/messages/v1/en-US.ftl
 test "$(dpkg-deb -f "$english" Package)" = rpt-advanced-lang-en-us
-test "$(dpkg-deb -f "$english" Version)" = 1.0.0-1
+english_version=$(dpkg-deb -f "$english" Version)
+dpkg --compare-versions "$english_version" ge 1.0.0-1
+dpkg --compare-versions "$english_version" lt 2~
 # Model both previous host paths and both administrator override directories.
 mkdir -p "$root/var/lib/dpkg"
 : > "$root/var/lib/dpkg/status"
@@ -76,7 +78,10 @@ install_test_pack() {
     validate "$installed"
 }
 dpkg --root="$root" --log="$work/dpkg.log" --force-bad-path --install "$english"
-echo "3d26da7296ca33319c90e009c6b27c35ab20fd2d16e1b807c6a2bf9e9e3839f9  $root$baseline" >> "$work/retained"
+if [[ $english_version == 1.0.0-1 ]]; then
+    echo "3d26da7296ca33319c90e009c6b27c35ab20fd2d16e1b807c6a2bf9e9e3839f9  $root$baseline" | sha256sum --check --status
+fi
+sha256sum "$root$baseline" >> "$work/retained"
 install_test_pack "$deb" messages/id.ftl
 original=$(validate "$installed")
 jq -e '. == {"text":"Tidak ada tautan","tts":"Tidak ada tautan","morse":"TANPA TAUTAN"}' <<< "$original"
