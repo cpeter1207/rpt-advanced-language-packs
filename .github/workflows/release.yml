@@ -1,0 +1,55 @@
+name: Release catalog
+on:
+  push:
+    tags: ['*/v*']
+permissions:
+  actions: read
+  contents: write
+  pull-requests: read
+jobs:
+  promote:
+    runs-on: ubuntu-24.04
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Select the exact catalog tested on both architectures
+        shell: bash
+        run: |
+          set -euo pipefail
+          tag=$GITHUB_REF_NAME
+          [[ $tag =~ ^([a-z][a-z-]*)/v(1\.[0-9]+\.[0-9]+)$ ]]
+          locale=${BASH_REMATCH[1]}
+          version=$(dpkg-parsechangelog -l"locales/$locale/changelog" -SVersion)
+          test "${version%-*}" = "${tag#*/v}"
+          commit=$(git rev-parse HEAD)
+          git merge-base --is-ancestor "$commit" origin/main
+          head=$(gh api "repos/$GITHUB_REPOSITORY/commits/$commit/pulls" | jq -er --arg sha "$commit" '
+            [.[] | select(.base.ref == "main" and .merged_at and .merge_commit_sha == $sha)] |
+            if length == 1 then .[0].head.sha else error("expected one merged PR") end')
+          run=$(gh run list --workflow quality.yml --event pull_request --commit "$head" --limit 1             --json databaseId,conclusion --jq '.[] | select(.conclusion == "success") | .databaseId')
+          test -n "$run"
+          name=rpt-advanced-lang-$locale
+          package=${name}_${version}_all.deb
+          for arch in amd64 arm64; do
+            gh run download "$run" -n "packages-$locale-$arch" -D "$arch"
+            test "$(cat "$arch/source-tree")" = "$(git rev-parse 'HEAD^{tree}')"
+            test "$(dpkg-deb -f "$arch/$package" Package)" = "$name"
+            test "$(dpkg-deb -f "$arch/$package" Version)" = "$version"
+          done
+          cmp "amd64/$package" "arm64/$package"
+          mkdir release
+          cp "amd64/$package" release/
+          git archive --format=tar.gz --prefix="$name/" -o "release/$name-$version.tar.gz" HEAD -- "locales/$locale" tools/build-package.sh
+      - uses: cpeter1207/rpt_advanced-workflows/.github/actions/image-release-manifest@main
+        with:
+          asset-directory: release
+          repository: ${{ github.repository }}
+          tag: ${{ github.ref_name }}
+      - name: Publish the verified catalog
+        run: |
+          (cd release && sha256sum *.deb *.tar.gz release-manifest.json > SHA256SUMS)
+          gh release create "$GITHUB_REF_NAME" --verify-tag --title "$GITHUB_REF_NAME" --notes "$GITHUB_REF_NAME" release/*

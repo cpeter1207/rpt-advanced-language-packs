@@ -17,7 +17,10 @@ trap 'rm -rf -- "$work"' EXIT
 name=rpt-advanced-lang-nl
 catalog=/usr/share/rpt-advanced/messages/v1/nl.ftl
 root=$work/root
-deb=$work/${name}_1.0.0-1_all.deb
+version=$(dpkg-parsechangelog -lchangelog -SVersion)
+revision=${version##*-}
+upgrade=${version%-*}-$((revision + 1))
+deb=$work/${name}_${version}_all.deb
 installed=$root$catalog
 export SOURCE_DATE_EPOCH=1797363408 LC_ALL=C
 
@@ -34,13 +37,13 @@ validate() {
 }
 
 # The release artifact must be reproducible, passive and architecture-independent.
-bash build-package.sh 1.0.0-1 "$work"
-bash build-package.sh 1.0.0-1 "$work/repeat"
+bash build-package.sh "$version" "$work"
+bash build-package.sh "$version" "$work/repeat"
 cmp "$deb" "$work/repeat/${deb##*/}"
 test "$(dpkg-deb -f "$deb" Package)" = "$name"
 test "$(dpkg-deb -f "$deb" Architecture)" = all
 test "$(dpkg-deb -f "$deb" Multi-Arch)" = foreign
-test "$(dpkg-deb -f "$deb" Version)" = 1.0.0-1
+test "$(dpkg-deb -f "$deb" Version)" = "$version"
 test -z "$(dpkg-deb -f "$deb" Depends)"
 dpkg-deb --control "$deb" "$work/deb-control"
 test "$(ls -A "$work/deb-control")" = control
@@ -114,8 +117,8 @@ cp -L build-package.sh "$work/"
 for form in text tts morse; do
     wording="Test $form wording"
     sed "/^no-links =$/,/^$/s/^    \\.$form = .*/    .$form = $wording/" messages/nl.ftl > "$work/messages/nl.ftl"
-    bash "$work/build-package.sh" 1.0.1-1 "$work"
-    install_test_pack "$work/${name}_1.0.1-1_all.deb" "$work/messages/nl.ftl"
+    bash "$work/build-package.sh" "$upgrade" "$work"
+    install_test_pack "$work/${name}_${upgrade}_all.deb" "$work/messages/nl.ftl"
     changed=$(validate "$installed")
     jq -e --argjson original "$original" --arg form "$form" --arg wording "$wording" \
         '. != $original and . == ($original | .[$form] = $wording)' <<< "$changed" > /dev/null
@@ -130,4 +133,8 @@ install_test_pack "$deb" messages/nl.ftl
 # Reject an incompatible contract version or second locale in this one-locale repo.
 if bash build-package.sh 2.0.0-1 "$work"; then exit 1; fi
 cp "$installed" "$work/messages/pt-BR.ftl"
-if bash "$work/build-package.sh" 1.0.1-1 "$work"; then exit 1; fi
+if bash "$work/build-package.sh" "$upgrade" "$work"; then exit 1; fi
+if [[ -n ${QUALIFIED_PACKAGES:-} ]]; then
+    mkdir -p "$QUALIFIED_PACKAGES"
+    cp "$deb" "$QUALIFIED_PACKAGES/"
+fi

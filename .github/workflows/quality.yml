@@ -36,6 +36,7 @@ jobs:
         working-directory: locales/${{ matrix.locale }}
         env:
           ARCH: ${{ matrix.arch }}
+          QUALIFIED_PACKAGES: /tmp/qualified-catalog
         shell: bash
         run: |
           test "$(dpkg --print-architecture)" = "$ARCH"
@@ -44,3 +45,10 @@ jobs:
           ruff check tests/*.py
           ruff format --check tests/*.py
           bash tests/check-signed.sh
+      - name: Record the qualified source tree
+        run: git -c safe.directory="$GITHUB_WORKSPACE" rev-parse 'HEAD^{tree}' > /tmp/qualified-catalog/source-tree
+      - uses: actions/upload-artifact@v7
+        with:
+          name: packages-${{ matrix.locale }}-${{ matrix.arch }}
+          path: /tmp/qualified-catalog
+          if-no-files-found: error
