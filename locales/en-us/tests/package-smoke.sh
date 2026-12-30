@@ -41,8 +41,8 @@ test "$(dpkg-deb -f "$deb" Architecture)" = all
 test "$(dpkg-deb -f "$deb" Multi-Arch)" = foreign
 test "$(dpkg-deb -f "$deb" Version)" = 1.0.0-1
 test -z "$(dpkg-deb -f "$deb" Depends)"
-dpkg-deb --control "$deb" "$work/control"
-test "$(ls -A "$work/control")" = control
+dpkg-deb --control "$deb" "$work/deb-control"
+test "$(ls -A "$work/deb-control")" = control
 dpkg-deb --fsys-tarfile "$deb" | tar -tvf - | awk '
     $2 != "root/root" {exit 1}
     $1 == "drwxr-xr-x" {next}
