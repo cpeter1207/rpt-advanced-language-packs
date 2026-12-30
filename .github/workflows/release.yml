@@ -16,6 +16,7 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
+      - uses: cpeter1207/rptadv-shared-library-workflows/actions/collect-qualified-component@main
       - name: Select the exact catalog tested on both architectures
         shell: bash
         run: |
@@ -25,18 +26,9 @@ jobs:
           locale=${BASH_REMATCH[1]}
           version=$(dpkg-parsechangelog -l"locales/$locale/changelog" -SVersion)
           test "${version%-*}" = "${tag#*/v}"
-          commit=$(git rev-parse HEAD)
-          git merge-base --is-ancestor "$commit" origin/main
-          head=$(gh api "repos/$GITHUB_REPOSITORY/commits/$commit/pulls" | jq -er --arg sha "$commit" '
-            [.[] | select(.base.ref == "main" and .merged_at and .merge_commit_sha == $sha)] |
-            if length == 1 then .[0].head.sha else error("expected one merged PR") end')
-          run=$(gh run list --workflow quality.yml --event pull_request --commit "$head" --limit 1             --json databaseId,conclusion --jq '.[] | select(.conclusion == "success") | .databaseId')
-          test -n "$run"
           name=rpt-advanced-lang-$locale
           package=${name}_${version}_all.deb
           for arch in amd64 arm64; do
-            gh run download "$run" -n "packages-$locale-$arch" -D "$arch"
-            test "$(cat "$arch/source-tree")" = "$(git rev-parse 'HEAD^{tree}')"
             test "$(dpkg-deb -f "$arch/$package" Package)" = "$name"
             test "$(dpkg-deb -f "$arch/$package" Version)" = "$version"
           done
