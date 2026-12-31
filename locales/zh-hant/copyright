@@ -1,6 +1,6 @@
 Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
 Upstream-Name: RPT Advanced Traditional Mandarin message catalog
-Source: https://github.com/cpeter1207/rpt-advanced-lang-zh-hant
+Source: https://github.com/cpeter1207/rpt-advanced-language-packs/tree/main/locales/zh-hant
 Comment: Traditional Mandarin translation of the v1 English catalog, staged by RPT Advanced.
 
 Files: *

@@ -1,6 +1,6 @@
 Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
 Upstream-Name: RPT Advanced US English message catalog
-Source: https://github.com/cpeter1207/rpt-advanced-lang-en-us
+Source: https://github.com/cpeter1207/rpt-advanced-language-packs/tree/main/locales/en-us
 Comment: messages/en-US.ftl originated in cpeter1207/rpt_advanced at
  5751f384244e64f838729e7de3315a32d9042ef8.
 

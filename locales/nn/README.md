@@ -25,7 +25,7 @@ catalog, English v1.0.0, full source hash
 See [COPYING](COPYING). Technical validation does not certify translations
 or voice quality. Nynorsk is separate from Bokmål. This pack contains strings, not a Norwegian voice model.
 
-After the exact tested tree merges to main, tag `v1.0.0`. The release
+After the exact tested tree merges to main, tag `nn/v1.0.1`. The release
 publishes the architecture-independent package, source, and checksums. The
 signed intake requires an explicit repository/package pair; confirm the
 same asset in both signed architecture indexes before announcing it.

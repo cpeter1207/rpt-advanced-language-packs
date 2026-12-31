@@ -1,6 +1,6 @@
 Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
 Upstream-Name: RPT Advanced Malay message catalog
-Source: https://github.com/cpeter1207/rpt-advanced-lang-ms
+Source: https://github.com/cpeter1207/rpt-advanced-language-packs/tree/main/locales/ms
 Comment: Malay translation of the v1 English catalog, staged by RPT Advanced.
 
 Files: *

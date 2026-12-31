@@ -57,11 +57,11 @@ utilities and Debian packaging tools.
 ## Release
 
 After the native gate passes and the exact tested tree merges to main, tag
-the first release `v1.0.0`. The release job uses the same package command
-as a local build.
+`en-us/v1.0.1`. The release job promotes the package from the native checks.
+To build that version locally, run
 
 ```sh
-bash build-package.sh 1.0.0-1 release
+bash build-package.sh 1.0.1-1 release
 ```
 
 The job publishes one `Architecture: all`, `Multi-Arch: foreign` package,
@@ -69,5 +69,4 @@ a corresponding source archive, `release-manifest.json` and `SHA256SUMS`.
 Scheduled signed APT intake discovers the manifest. Verify the same package
 digest in both Debian 13 indexes before switching a consumer. An incompatible
 catalog contract requires a new versioned directory and coordinated consumer
-release. Future locales use their own repositories and lowercase package
-names, with canonical locale filenames and the same validation workflow.
+release. Each locale uses its own directory and lowercase package name, with canonical locale filenames and the same validation workflow.
